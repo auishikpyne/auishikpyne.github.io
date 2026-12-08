@@ -1,0 +1,70 @@
+---
+import { skills } from '../../data/profile';
+---
+<section id="skills" class="section" aria-labelledby="skills-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal><span class="idx">04</span> Skills</p>
+      <h2 id="skills-title" class="section-title" data-reveal style="--d:1">
+        The <span class="serif accent">toolkit</span>.
+      </h2>
+    </div>
+    <div class="grid">
+      {skills.map((g, i) => (
+        <div class="group card spotlight" data-reveal style={`--d:${i % 3}`}>
+          <h3><span class="mono idx">{String(i + 1).padStart(2, '0')}</span>{g.group}</h3>
+          <ul>
+            {g.items.map((s) => <li>{s}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .group {
+    padding: 28px;
+  }
+  h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 22px;
+    margin-bottom: 20px;
+  }
+  .idx {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  li {
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--text-2);
+    transition: color 0.3s, border-color 0.3s;
+  }
+  li:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+  }
+  @media (max-width: 1000px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>

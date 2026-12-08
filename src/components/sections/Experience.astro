@@ -1,0 +1,241 @@
+---
+import { experience, otherRoles } from '../../data/profile';
+import Icon from '../Icon.astro';
+---
+<section id="experience" class="section" aria-labelledby="exp-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal><span class="idx">03</span> Experience</p>
+      <h2 id="exp-title" class="section-title" data-reveal style="--d:1">
+        Where I’ve <span class="serif accent">done the work</span>.
+      </h2>
+    </div>
+
+    <ol class="timeline">
+      {experience.map((job) => (
+        <li class="job" data-reveal>
+          <div class="when">
+            <span class="mono">{job.start} — {job.end}</span>
+            <span class="where">{job.location}</span>
+          </div>
+          <div class="rail" aria-hidden="true"><span class:list={['node', job.end === 'Present' && 'live']}></span></div>
+          <div class="what">
+            <h3>{job.role}</h3>
+            <p class="company">{job.company}{job.via && <span class="muted"> · {job.via}</span>}</p>
+            {job.summary && <p class="summary">{job.summary}</p>}
+            {job.products && (
+              <ul class="products">
+                {job.products.map((pr) => (
+                  <li><a href={pr.href} target="_blank" rel="noopener"><span class="ld" aria-hidden="true"></span>{pr.label}<Icon name="arrow-ur" size={14} /></a></li>
+                ))}
+              </ul>
+            )}
+            <ul class="points">
+              {job.points.map((pt) => <li>{pt}</li>)}
+            </ul>
+            <ul class="tags">
+              {job.tags.map((t) => <li class="chip">{t}</li>)}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <div class="other" data-reveal>
+      <h3 class="eyebrow">Other roles</h3>
+      <ul>
+        {otherRoles.map((r) => (
+          <li>
+            <div>
+              <strong>{r.role}</strong> <span class="muted">· {r.company}, {r.location}</span>
+              <p>{r.note}</p>
+            </div>
+            <span class="mono muted period">{r.period}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .timeline {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .job {
+    display: grid;
+    grid-template-columns: 200px 40px 1fr;
+    gap: 0 24px;
+  }
+  .when {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    padding-top: 6px;
+    text-align: right;
+  }
+  .when .mono {
+    font-size: 13px;
+    color: var(--text);
+  }
+  .where {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .rail {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+  .rail::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(var(--line-strong), var(--line));
+  }
+  .node {
+    position: relative;
+    margin-top: 10px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 2px solid var(--text-2);
+    background: var(--bg);
+  }
+  .node.live {
+    border-color: var(--accent);
+    background: var(--accent);
+    animation: pulse-dot 2s infinite;
+  }
+  .what {
+    padding-bottom: 64px;
+  }
+  .what h3 {
+    font-size: clamp(22px, 2.2vw, 28px);
+  }
+  .company {
+    margin-top: 6px;
+    font-size: 17px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .summary {
+    margin-top: 12px;
+    color: var(--text-2);
+  }
+  .products {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .products a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
+    background: var(--accent-soft);
+    font-size: 14px;
+    color: var(--text);
+    transition: border-color 0.3s, transform 0.4s var(--ease-out);
+  }
+  .products a:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .ld {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse-dot 2s infinite;
+  }
+  .points {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .points li {
+    position: relative;
+    padding-left: 22px;
+    color: var(--text-2);
+    font-size: 16px;
+  }
+  .points li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.72em;
+    width: 8px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 20px;
+  }
+  .other {
+    margin-top: 16px;
+    margin-left: calc(200px + 40px + 48px);
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+  .other ul {
+    display: grid;
+    margin-top: 12px;
+  }
+  .other li {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .other strong {
+    font-weight: 500;
+  }
+  .other p {
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--text-2);
+  }
+  .period {
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  @media (max-width: 860px) {
+    .job {
+      grid-template-columns: 24px 1fr;
+      gap: 0 16px;
+    }
+    .when {
+      grid-column: 2;
+      grid-row: 1;
+      text-align: left;
+      padding: 0 0 10px;
+    }
+    .rail {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+    .what {
+      grid-column: 2;
+    }
+    .other {
+      margin-left: 0;
+    }
+    .other li {
+      flex-direction: column;
+      gap: 6px;
+    }
+  }
+</style>

@@ -1,0 +1,119 @@
+---
+import { profile } from '../../data/profile';
+import Icon from '../Icon.astro';
+---
+<section id="contact" class="section contact" aria-labelledby="contact-title">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="container inner">
+    <p class="eyebrow" data-reveal><span class="idx">06</span> Contact</p>
+    <h2 id="contact-title" class="big" data-reveal style="--d:1">
+      Let’s build something <span class="serif accent">genuinely useful</span>.
+    </h2>
+    <p class="lede" data-reveal style="--d:2">
+      I’m always open to conversations about AI engineering roles, research collaborations, or an interesting problem worth solving with agents.
+    </p>
+
+    <div class="actions" data-reveal style="--d:3">
+      <a class="btn btn-primary xl" href={`mailto:${profile.email}`} data-magnetic>
+        <Icon name="mail" /> {profile.email}
+      </a>
+      <button class="btn xl" type="button" data-copy={profile.email} data-magnetic>
+        <Icon name="copy" /> <span data-copy-label>Copy email</span>
+      </button>
+    </div>
+
+    <ul class="links" data-reveal style="--d:4">
+      {profile.socials.map((s) => (
+        <li>
+          <a href={s.href} target="_blank" rel="noopener">
+            <Icon name={s.icon} /> <span class="link-underline">{s.label}</span> <Icon name="arrow-ur" size={14} class="ur" />
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href={profile.resume} target="_blank" rel="noopener">
+          <Icon name="download" /> <span class="link-underline">Résumé (PDF)</span> <Icon name="arrow-ur" size={14} class="ur" />
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .contact {
+    overflow: hidden;
+    isolation: isolate;
+    text-align: center;
+  }
+  .glow {
+    position: absolute;
+    left: 50%;
+    bottom: -40%;
+    z-index: -1;
+    width: 90vw;
+    height: 70vw;
+    max-width: 1200px;
+    max-height: 800px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--glow-1), var(--glow-2) 55%, transparent);
+    filter: blur(60px);
+    opacity: 0.9;
+  }
+  .inner {
+    display: grid;
+    justify-items: center;
+    gap: 28px;
+  }
+  .big {
+    font-size: clamp(44px, 7.4vw, 104px);
+    letter-spacing: -0.045em;
+    max-width: 14ch;
+    line-height: 1;
+  }
+  .lede {
+    margin-inline: auto;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .xl {
+    height: 56px;
+    padding-inline: 26px;
+    font-size: 16px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 28px;
+    margin-top: 12px;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    color: var(--text-2);
+    transition: color 0.3s;
+  }
+  .links a:hover {
+    color: var(--text);
+  }
+  .links :global(.ur) {
+    opacity: 0.5;
+  }
+  @media (max-width: 520px) {
+    .xl {
+      width: 100%;
+      font-size: 14.5px;
+    }
+    .actions {
+      width: 100%;
+    }
+  }
+</style>

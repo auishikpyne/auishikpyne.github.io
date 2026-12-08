@@ -1,0 +1,310 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../../assets/portrait.jpg';
+import Icon from '../Icon.astro';
+import { profile, stats, marquee } from '../../data/profile';
+const [l1, l2, l3, l4] = profile.headline;
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="aurora" data-aurora aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <div class="container hero-grid">
+    <div class="copy">
+      <p class="status fade-up" style="--d:0">
+        <span class="pulse" aria-hidden="true"></span>
+        Open to ML &amp; AI agent roles · building Verdikt
+      </p>
+
+      <h1 id="hero-title" class="title">
+        <span class="sr-only">{profile.name}, {profile.role}. </span>
+        <span class="line-mask"><span style="--d:0">{l1}</span></span>
+        <span class="line-mask"><span style="--d:1">{l2} <em class="serif accent">{l3}</em></span></span>
+        <span class="line-mask"><span style="--d:2"><em class="serif accent">{l4}</em></span></span>
+      </h1>
+
+      <p class="intro fade-up" style="--d:3">
+        Hi, I’m <strong>{profile.name}</strong> — {profile.intro}
+      </p>
+
+      <div class="ctas fade-up" style="--d:4">
+        <a href="#work" class="btn btn-primary" data-magnetic>View selected work <Icon name="arrow" class="arrow" /></a>
+        <a href="#contact" class="btn btn-ghost" data-magnetic>Get in touch</a>
+      </div>
+    </div>
+
+    <div class="visual fade-up" style="--d:2">
+      <div class="portrait" data-tilt>
+        <Image
+          src={portrait}
+          alt="Auishik Pyne standing in a tulip field in Washington"
+          widths={[360, 540, 720, 960]}
+          sizes="(max-width: 900px) 80vw, 440px"
+          loading="eager"
+          fetchpriority="high"
+          class="photo"
+        />
+        <div class="badge b-top"><span class="mono">Shipped</span><strong>Bengali TTS · bangla.gov.bd</strong></div>
+        <div class="badge b-bottom"><span class="mono">Studying</span><strong>MS CS · Georgia Tech</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <ul class="stats">
+      {stats.map((s, i) => (
+        <li data-reveal style={`--d:${i}`}>
+          <span class="num"><span data-count={s.value}>{s.value}</span><span class="suf">{s.suffix}</span></span>
+          <span class="lbl">{s.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="marquee" aria-label="Technologies I work with">
+    <div class="track">
+      {[0, 1].map((k) => (
+        <ul aria-hidden={k === 1 ? 'true' : undefined}>
+          {marquee.map((m) => <li>{m}<span class="sep" aria-hidden="true">✦</span></li>)}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(130px, 16vw, 180px);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .aurora {
+    position: absolute;
+    inset: -20% -10% auto;
+    height: 120%;
+    z-index: -2;
+    transform: translate(var(--ax, 0), var(--ay, 0));
+    transition: transform 1.2s var(--ease-out);
+    filter: blur(80px);
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    animation: float 18s ease-in-out infinite alternate;
+  }
+  .b1 { width: 46vw; height: 46vw; left: 48%; top: 0; background: var(--glow-1); }
+  .b2 { width: 40vw; height: 40vw; left: 10%; top: 12%; background: var(--glow-2); animation-duration: 22s; animation-delay: -6s; }
+  .b3 { width: 30vw; height: 30vw; left: 66%; top: 34%; background: var(--glow-3); animation-duration: 26s; animation-delay: -12s; }
+  @keyframes float {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-6vw, 4vw) scale(1.12); }
+    100% { transform: translate(4vw, -3vw) scale(0.95); }
+  }
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 20%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 20%, transparent 75%);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: clamp(40px, 6vw, 88px);
+    align-items: center;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px 7px 12px;
+    margin-bottom: 28px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in oklab, var(--surface) 60%, transparent);
+    backdrop-filter: blur(8px);
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse-dot 2s infinite;
+  }
+  .title {
+    font-size: clamp(42px, 5.4vw, 80px);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .title .serif {
+    font-size: 1.1em;
+    line-height: 0.9;
+  }
+  .intro {
+    margin-top: 32px;
+    max-width: 56ch;
+    font-size: clamp(17px, 1.5vw, 20px);
+    color: var(--text-2);
+  }
+  .intro strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 40px;
+  }
+  .visual {
+    justify-self: end;
+    width: 100%;
+    max-width: 440px;
+  }
+  .portrait {
+    position: relative;
+    border-radius: 28px;
+    transition: transform 0.6s var(--ease-out);
+    transform-style: preserve-3d;
+  }
+  .portrait :global(.photo) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 30%;
+    border-radius: 28px;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 40px 100px -30px rgb(0 0 0 / 0.6);
+  }
+  .portrait::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 28px;
+    background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.35));
+    pointer-events: none;
+  }
+  .badge {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    gap: 2px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background: rgb(12 13 16 / 0.62);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    color: #f2f1ec;
+    font-size: 14px;
+    transform: translateZ(40px);
+    animation: bob 6s ease-in-out infinite;
+  }
+  .badge .mono {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #d4f86a;
+  }
+  .b-top { top: 28px; left: -36px; }
+  .b-bottom { bottom: 36px; right: -28px; animation-delay: -3s; }
+  @keyframes bob { 50% { transform: translateZ(40px) translateY(-8px); } }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: clamp(72px, 10vw, 120px);
+    border-top: 1px solid var(--line);
+  }
+  .stats li {
+    display: grid;
+    gap: 8px;
+    padding: 28px 24px 28px 0;
+  }
+  .stats li + li {
+    padding-left: 24px;
+    border-left: 1px solid var(--line);
+  }
+  .num {
+    font-size: clamp(40px, 4.6vw, 60px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .suf {
+    color: var(--accent);
+  }
+  .lbl {
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 22ch;
+  }
+  .marquee {
+    margin-top: 24px;
+    padding-block: 22px;
+    border-block: 1px solid var(--line);
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .track {
+    display: flex;
+    width: max-content;
+    animation: marquee 50s linear infinite;
+  }
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+  .track ul {
+    display: flex;
+  }
+  .track li {
+    display: flex;
+    align-items: center;
+    font-size: clamp(20px, 2.2vw, 28px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  .sep {
+    margin-inline: 28px;
+    font-size: 0.6em;
+    color: var(--accent);
+  }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  @media (max-width: 900px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .visual {
+      justify-self: center;
+      max-width: 380px;
+      order: -1;
+      display: none;
+    }
+    .stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .stats li:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .stats li:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
+</style>

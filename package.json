@@ -1,0 +1,27 @@
+{
+  "name": "auishikpyne-portfolio",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "og": "node scripts/og.mjs",
+    "resume": "sh scripts/resume.sh"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/noto-sans-bengali": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "astro": "^7.4.14",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/geist": "^5.3.1",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,201 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+const isHome = Astro.url.pathname === '/';
+const base = isHome ? '' : '/';
+const links = [
+  { href: `${base}#about`, label: 'About' },
+  { href: `${base}#work`, label: 'Work' },
+  { href: `${base}#experience`, label: 'Experience' },
+  { href: `${base}#skills`, label: 'Skills' },
+  { href: `${base}#contact`, label: 'Contact' },
+];
+---
+<header class="nav" data-nav>
+  <div class="nav-inner">
+    <a href="/" class="brand" aria-label={`${profile.name} — home`}>
+      <span class="mark">AP</span>
+      <span class="brand-name">Auishik Pyne</span>
+    </a>
+
+    <nav class="links" aria-label="Primary">
+      {links.map((l) => <a href={l.href} data-navlink={l.href.replace(base, '')}>{l.label}</a>)}
+    </nav>
+
+    <div class="actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle color theme">
+        <Icon name="sun" class="i-sun" />
+        <Icon name="moon" class="i-moon" />
+      </button>
+      <a class="btn btn-primary resume" href={profile.resume} target="_blank" rel="noopener">
+        Résumé <Icon name="arrow-ur" />
+      </a>
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+        <Icon name="menu" class="i-menu" />
+        <Icon name="close" class="i-close" />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile" data-menu hidden>
+    {links.map((l, i) => <a href={l.href} style={`--i:${i}`}>{l.label}</a>)}
+    <a href={profile.resume} target="_blank" rel="noopener" style={`--i:${links.length}`}>Résumé ↗</a>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 16px 0 auto;
+    z-index: 50;
+    padding-inline: var(--gutter);
+    pointer-events: none;
+  }
+  .nav-inner {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: var(--container);
+    margin-inline: auto;
+    height: 60px;
+    padding: 0 8px 0 16px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: background 0.4s, border-color 0.4s, backdrop-filter 0.4s, box-shadow 0.4s;
+  }
+  .nav.scrolled .nav-inner {
+    background: color-mix(in oklab, var(--bg) 72%, transparent);
+    border-color: var(--line);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 10px 40px -20px rgb(0 0 0 / 0.5);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .links {
+    display: flex;
+    gap: 4px;
+    margin-inline: auto;
+  }
+  .links a {
+    position: relative;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    color: var(--text-2);
+    transition: color 0.3s, background 0.3s;
+  }
+  .links a:hover,
+  .links a.active {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .resume {
+    height: 42px;
+    padding-inline: 18px;
+    font-size: 14px;
+  }
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.3s, transform 0.4s var(--ease-out);
+  }
+  .icon-btn:hover {
+    border-color: var(--line-strong);
+  }
+  .icon-btn :global(svg) {
+    grid-area: 1 / 1;
+    transition: transform 0.5s var(--ease-out), opacity 0.3s;
+  }
+  :global(.i-moon) { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+  :global([data-theme='light']) :global(.i-sun) { opacity: 0; transform: rotate(90deg) scale(0.6); }
+  :global([data-theme='light']) :global(.i-moon) { opacity: 1; transform: none; }
+  :global(.i-close) { opacity: 0; transform: scale(0.6); }
+  .menu-btn[aria-expanded='true'] :global(.i-menu) { opacity: 0; transform: scale(0.6); }
+  .menu-btn[aria-expanded='true'] :global(.i-close) { opacity: 1; transform: none; }
+  .menu-btn {
+    display: none;
+  }
+  .mobile {
+    pointer-events: auto;
+    display: grid;
+    gap: 4px;
+    max-width: var(--container);
+    margin: 10px auto 0;
+    padding: 14px;
+    border-radius: 24px;
+    border: 1px solid var(--line);
+    background: color-mix(in oklab, var(--bg) 88%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .mobile[hidden] {
+    display: none;
+  }
+  .mobile a {
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    animation: fade-up 0.6s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 40ms);
+  }
+  .mobile a:hover {
+    background: var(--surface-2);
+  }
+  @media (max-width: 900px) {
+    .links,
+    .resume {
+      display: none;
+    }
+    .menu-btn {
+      display: grid;
+    }
+    .actions {
+      margin-left: auto;
+    }
+    .nav-inner {
+      background: color-mix(in oklab, var(--bg) 72%, transparent);
+      border-color: var(--line);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+  }
+  @media (max-width: 359px) {
+    .brand-name {
+      display: none;
+    }
+  }
+</style>

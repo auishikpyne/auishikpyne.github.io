@@ -1,0 +1,539 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import Icon from '../../components/Icon.astro';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+  return all.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: all[(i + 1) % all.length] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+const { project, next } = Astro.props;
+const p = project.data;
+const { Content } = await render(project);
+
+const isEmbed = p.video && /youtube|youtu\.be|vimeo|loom/.test(p.video);
+const actorClass = (a?: string) => (a ? `actor-${a.toLowerCase()}` : '');
+---
+<Base title={`${p.title} — Case study · Auishik Pyne`} description={p.summary} type="article">
+  <article>
+    <header class="head container">
+      <a href="/#work" class="back"><Icon name="arrow" size={16} class="flip" /> All work</a>
+      <div class="meta fade-up" style="--d:0">
+        <span class="chip">{p.category}</span>
+        <span class="chip">{p.year}</span>
+        <span class:list={['chip status', (p.status === 'In progress' || p.status === 'Active') && 'live']}>{p.status}</span>
+      </div>
+      <h1 class="title"><span class="line-mask"><span>{p.title}</span></span></h1>
+      <p class="tagline fade-up" style="--d:1">{p.tagline}</p>
+
+      <dl class="facts fade-up" style="--d:2">
+        <div><dt class="mono">Role</dt><dd>{p.role}</dd></div>
+        <div><dt class="mono">Year</dt><dd>{p.year}</dd></div>
+        <div class="wide"><dt class="mono">Stack</dt><dd>{p.stack.join(' · ')}</dd></div>
+      </dl>
+
+      {(p.links.repo || p.links.demo || p.products) && (
+        <div class="links fade-up" style="--d:3">
+          {p.products?.map((prod, i) => (
+            <a class:list={['btn', i === 0 && 'btn-primary']} href={prod.href} target="_blank" rel="noopener">{prod.name} <Icon name="arrow-ur" /></a>
+          ))}
+          {p.links.demo && <a class="btn btn-primary" href={p.links.demo} target="_blank" rel="noopener">Live demo <Icon name="arrow-ur" /></a>}
+          {p.links.repo && <a class="btn" href={p.links.repo} target="_blank" rel="noopener"><Icon name="github" /> Source</a>}
+        </div>
+      )}
+    </header>
+
+    <div class="container fade-up" style="--d:3">
+      {p.heroImage ? (
+        <Image src={p.heroImage} alt={p.heroAlt ?? p.title} widths={[800, 1200, 1800]} sizes="(max-width: 1240px) 100vw, 1200px" class="hero-media" loading="eager" />
+      ) : (
+        <Cover hue={p.cover.hue} pattern={p.cover.pattern} glyph={p.cover.glyph} seed={project.id} class="hero-media" />
+      )}
+    </div>
+
+    {p.products && (
+      <section class="container block products" aria-labelledby="live-title">
+        <p class="eyebrow" data-reveal id="live-title"><span class="live-dot" aria-hidden="true"></span> Live products</p>
+        <div class="product-grid">
+          {p.products.map((prod, i) => (
+            <a class="product card spotlight" href={prod.href} target="_blank" rel="noopener" data-reveal style={`--d:${i}`}>
+              <span class="mono host">{new URL(prod.href).host}</span>
+              <span class="pname">{prod.name} <Icon name="arrow-ur" size={20} /></span>
+              {prod.nameLocal && <span class="plocal" lang="bn">{prod.nameLocal}</span>}
+              <span class="ptext">{prod.text}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {p.highlights.length > 0 && (
+      <div class="container">
+        <ul class="highlights">
+          {p.highlights.map((h, i) => (
+            <li data-reveal style={`--d:${i}`}><strong>{h.value}</strong><span>{h.label}</span></li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {p.video && (
+      <section class="container block" aria-label="Demo video">
+        <p class="eyebrow" data-reveal><Icon name="play" size={12} /> Demo</p>
+        <div class="video" data-reveal>
+          {isEmbed ? (
+            <iframe src={p.video} title={`${p.title} demo`} loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+          ) : (
+            <video src={p.video} controls playsinline preload="metadata"></video>
+          )}
+        </div>
+      </section>
+    )}
+
+    {p.workflow && (
+      <section class="container block" aria-labelledby="wf-title">
+        <p class="eyebrow" data-reveal id="wf-title">How it works</p>
+        <ol class="workflow">
+          {p.workflow.map((s, i) => (
+            <li class:list={['step card', actorClass(s.actor)]} data-reveal style={`--d:${i % 3}`}>
+              <div class="step-top">
+                <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
+                {s.actor && <span class="actor">{s.actor}</span>}
+              </div>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    <div class="container prose-wrap">
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    {p.gallery && (
+      <section class="container block" aria-label="Screenshots">
+        <p class="eyebrow" data-reveal>Gallery</p>
+        <div class="gallery">
+          {p.gallery.map((g) => (
+            <figure data-reveal>
+              <Image src={g.src} alt={g.alt} widths={[600, 1000, 1400]} sizes="(max-width: 900px) 100vw, 600px" />
+              {g.caption && <figcaption>{g.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <nav class="container next" aria-label="Next project">
+      <a href={`/projects/${next.id}/`} class="next-card card spotlight">
+        <span class="mono muted">Next case study</span>
+        <span class="next-title">{next.data.title} <Icon name="arrow" size={28} /></span>
+        <span class="muted">{next.data.tagline}</span>
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .head {
+    padding-top: clamp(130px, 15vw, 170px);
+    padding-bottom: 48px;
+    display: grid;
+    gap: 22px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-self: start;
+    color: var(--muted);
+    font-size: 14px;
+    transition: color 0.3s;
+  }
+  .back:hover {
+    color: var(--text);
+  }
+  .back :global(.flip) {
+    transform: rotate(180deg);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .status.live::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse-dot 2s infinite;
+  }
+  .title {
+    font-size: clamp(52px, 9vw, 128px);
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+  .tagline {
+    max-width: 40ch;
+    font-size: clamp(20px, 2.2vw, 28px);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--text-2);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr 3fr;
+    gap: 24px;
+    margin: 16px 0 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .facts dt {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .facts dd {
+    margin: 0;
+    font-size: 15.5px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse-dot 2s infinite;
+  }
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .product {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: clamp(24px, 3vw, 36px);
+    transition: transform 0.5s var(--ease-out), border-color 0.3s;
+  }
+  .product:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-strong);
+  }
+  .host {
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .pname {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .pname :global(svg) {
+    flex: none;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .product:hover .pname :global(svg) {
+    transform: translate(3px, -3px);
+    color: var(--accent);
+  }
+  .plocal {
+    font-size: 18px;
+    color: var(--text-2);
+  }
+  .ptext {
+    margin-top: 6px;
+    font-size: 15.5px;
+    color: var(--muted);
+  }
+  .container :global(.hero-media) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 8;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    margin-top: 48px;
+    border-top: 1px solid var(--line);
+  }
+  .highlights li {
+    display: grid;
+    gap: 6px;
+    padding: 24px 24px 24px 0;
+  }
+  .highlights strong {
+    font-size: clamp(28px, 3vw, 40px);
+    letter-spacing: -0.03em;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .highlights span {
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+  .block {
+    margin-top: clamp(64px, 8vw, 96px);
+  }
+  .block .eyebrow {
+    margin-bottom: 20px;
+  }
+  .video {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #000;
+  }
+  .video iframe,
+  .video video {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .workflow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .step {
+    --actor: var(--text-2);
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 24px;
+  }
+  .step::before {
+    content: '';
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--actor);
+    opacity: 0.8;
+  }
+  .actor-ai { --actor: var(--accent); }
+  .actor-human { --actor: #f5b85c; }
+  .actor-client { --actor: #7cc7ff; }
+  .actor-system { --actor: #b79cff; }
+  .step-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .n {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .actor {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--actor) 50%, transparent);
+    color: var(--actor);
+  }
+  .step h3 {
+    font-size: 20px;
+  }
+  .step p {
+    font-size: 15px;
+    color: var(--text-2);
+  }
+  .prose-wrap {
+    margin-top: clamp(64px, 8vw, 96px);
+  }
+  .prose {
+    max-width: 760px;
+    margin-inline: auto;
+    font-size: 18px;
+    color: var(--text-2);
+  }
+  .prose :global(h2) {
+    margin: 2.2em 0 0.7em;
+    font-size: clamp(28px, 3vw, 38px);
+    color: var(--text);
+  }
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol),
+  .prose :global(table),
+  .prose :global(blockquote) {
+    margin: 0 0 1.2em;
+  }
+  .prose :global(strong) {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .prose :global(ul) {
+    display: grid;
+    gap: 0.6em;
+  }
+  .prose :global(ul li) {
+    position: relative;
+    padding-left: 22px;
+  }
+  .prose :global(ul li::before) {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.75em;
+    width: 8px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .prose :global(ol) {
+    padding-left: 1.3em;
+    display: grid;
+    gap: 0.6em;
+  }
+  .prose :global(ol li::marker) {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+  .prose :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+  }
+  .prose :global(blockquote) {
+    padding: 18px 22px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+  .prose :global(blockquote p) {
+    margin: 0;
+  }
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    display: block;
+    overflow-x: auto;
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .prose :global(th) {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .gallery figure {
+    margin: 0;
+  }
+  .gallery :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+  }
+  figcaption {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .next {
+    margin-block: clamp(80px, 10vw, 140px);
+  }
+  .next-card {
+    display: grid;
+    gap: 10px;
+    padding: clamp(28px, 4vw, 48px);
+    transition: border-color 0.3s;
+  }
+  .next-card:hover {
+    border-color: var(--line-strong);
+  }
+  .next-title {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: clamp(32px, 5vw, 64px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+  }
+  .next-title :global(svg) {
+    transition: transform 0.5s var(--ease-out);
+  }
+  .next-card:hover .next-title :global(svg) {
+    transform: translateX(8px);
+    color: var(--accent);
+  }
+  @media (max-width: 900px) {
+    .workflow,
+    .gallery,
+    .product-grid {
+      grid-template-columns: 1fr;
+    }
+    .facts {
+      grid-template-columns: 1fr 1fr;
+    }
+    .facts .wide {
+      grid-column: 1 / -1;
+    }
+    .container :global(.hero-media) {
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>
