@@ -1,0 +1,56 @@
+---
+import { profile } from '../data/profile';
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+---
+<footer class="footer">
+  <div class="container row">
+    <p>© {year} {profile.name}. Designed &amp; built from scratch.</p>
+    <p class="mono muted">Last updated {updated}</p>
+    <div class="socials">
+      {profile.socials.map((s) => (
+        <a href={s.href} target="_blank" rel="noopener" aria-label={s.label}><Icon name={s.icon} /></a>
+      ))}
+      <a href={`mailto:${profile.email}`} aria-label="Email"><Icon name="mail" /></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    padding-block: 32px;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .mono {
+    font-size: 12px;
+  }
+  .socials {
+    display: flex;
+    gap: 6px;
+  }
+  .socials a {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    transition: color 0.3s, border-color 0.3s, transform 0.4s var(--ease-out);
+  }
+  .socials a:hover {
+    color: var(--accent);
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from '../ProjectCard.astro';
+const all = (await getCollection('projects', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const featured = all.filter((p) => p.data.featured);
+const rest = all.filter((p) => !p.data.featured);
+---
+<section id="work" class="section" aria-labelledby="work-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal><span class="idx">02</span> Selected work</p>
+      <h2 id="work-title" class="section-title" data-reveal style="--d:1">
+        Things I’ve <span class="serif accent">designed, built</span> and shipped.
+      </h2>
+      <p class="lede" data-reveal style="--d:2">
+        Agents, retrieval systems and speech ML: production work and independent builds. Each one has a case study covering the problem, the approach and the architecture.
+      </p>
+    </div>
+
+    <div class="featured">
+      {featured.map((p, i) => <ProjectCard project={p} size="lg" index={i} />)}
+    </div>
+    <div class="rest">
+      {rest.map((p, i) => <ProjectCard project={p} index={i} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .featured {
+    display: grid;
+    gap: 20px;
+  }
+  .rest {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 20px;
+  }
+  @media (max-width: 1080px) {
+    .rest {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 680px) {
+    .rest {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

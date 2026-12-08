@@ -1,0 +1,172 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../../assets/portrait.jpg';
+import { about, now } from '../../data/profile';
+import Icon from '../Icon.astro';
+---
+<section id="about" class="section about" aria-labelledby="about-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal><span class="idx">01</span> About</p>
+      <h2 id="about-title" class="section-title" data-reveal style="--d:1">
+        From speech models to <span class="serif accent">trustworthy agents</span>.
+      </h2>
+    </div>
+
+    <div class="grid">
+      <div class="mobile-portrait" data-reveal>
+        <Image src={portrait} alt="Auishik Pyne" widths={[320, 640]} sizes="(max-width: 900px) 70vw, 1px" class="mp" />
+      </div>
+      <div class="story">
+        <p class="lead" data-reveal>{about.lead}</p>
+        {about.paragraphs.map((p, i) => <p class="para" data-reveal style={`--d:${i + 1}`}>{p}</p>)}
+      </div>
+      <aside class="facts card" data-reveal style="--d:2">
+        <dl>
+          {about.facts.map((f) => (
+            <div><dt class="mono">{f.k}</dt><dd>{f.v}</dd></div>
+          ))}
+        </dl>
+      </aside>
+    </div>
+
+    <div class="now">
+      <p class="eyebrow" data-reveal><span class="pulse" aria-hidden="true"></span> What I’m doing now</p>
+      <ul class="now-grid">
+        {now.map((n, i) => {
+          const Tag = n.href ? 'a' : 'div';
+          return (
+            <li data-reveal style={`--d:${i}`}>
+              <Tag href={n.href} class="now-card card spotlight">
+                <span class="mono label">{n.label}</span>
+                <h3>{n.title}{n.href && <Icon name="arrow-ur" size={18} />}</h3>
+                <p>{n.text}</p>
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: clamp(32px, 6vw, 96px);
+    align-items: start;
+  }
+  .mobile-portrait {
+    display: none;
+  }
+  .story {
+    display: grid;
+    gap: 22px;
+  }
+  .lead {
+    font-size: clamp(24px, 2.4vw, 32px);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .para {
+    color: var(--text-2);
+    font-size: 18px;
+  }
+  .facts {
+    position: sticky;
+    top: 110px;
+    padding: 8px 28px;
+  }
+  dl {
+    margin: 0;
+  }
+  dl div {
+    display: grid;
+    gap: 4px;
+    padding-block: 20px;
+  }
+  dl div + div {
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+    font-size: 17px;
+  }
+  .now {
+    margin-top: clamp(72px, 10vw, 120px);
+  }
+  .now .pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse-dot 2s infinite;
+  }
+  .now-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .now-grid li {
+    display: flex;
+  }
+  .now-card {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    width: 100%;
+    padding: 28px;
+    transition: transform 0.5s var(--ease-out), border-color 0.3s;
+  }
+  a.now-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-strong);
+  }
+  .label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .now-card h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 24px;
+  }
+  .now-card p {
+    color: var(--text-2);
+    font-size: 15.5px;
+  }
+  @media (max-width: 900px) {
+    .grid,
+    .now-grid {
+      grid-template-columns: 1fr;
+    }
+    .facts {
+      position: static;
+    }
+    .mobile-portrait {
+      display: block;
+      max-width: 320px;
+    }
+    .mobile-portrait :global(.mp) {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      object-fit: cover;
+      object-position: 50% 28%;
+      border-radius: 24px;
+      border: 1px solid var(--line-strong);
+    }
+  }
+</style>

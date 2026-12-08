@@ -1,0 +1,193 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Cover from './Cover.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  size?: 'lg' | 'md';
+  index?: number;
+}
+const { project, size = 'md', index = 0 } = Astro.props;
+const p = project.data;
+---
+<a href={`/projects/${project.id}/`} class:list={['project card spotlight', size]} data-reveal style={`--d:${index % 3}`}>
+  <Cover hue={p.cover.hue} pattern={p.cover.pattern} glyph={p.cover.glyph} seed={project.id} class="project-cover" />
+  <div class="body">
+    <div class="meta">
+      <span class="mono">{p.category}</span>
+      <span class="dot" aria-hidden="true"></span>
+      <span class="mono">{p.year}</span>
+      <span class:list={['status', p.status === 'In progress' || p.status === 'Active' ? 'live' : '']}>{p.status}</span>
+    </div>
+    <h3>{p.title}</h3>
+    <p class="tagline">{p.tagline}</p>
+    {p.products && (
+      <ul class="live">
+        {p.products.map((prod) => <li><span class="ld" aria-hidden="true"></span>Live · {new URL(prod.href).host}</li>)}
+      </ul>
+    )}
+    {size === 'lg' && p.highlights.length > 0 && (
+      <ul class="highlights">
+        {p.highlights.slice(0, 3).map((h) => (
+          <li><strong>{h.value}</strong><span>{h.label}</span></li>
+        ))}
+      </ul>
+    )}
+    <ul class="stack">
+      {p.stack.slice(0, size === 'lg' ? 6 : 4).map((s) => <li class="chip">{s}</li>)}
+    </ul>
+    <span class="cta">Read case study <Icon name="arrow-ur" size={16} /></span>
+  </div>
+</a>
+
+<style>
+  .project {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.6s var(--ease-out), border-color 0.4s;
+  }
+  .project:hover {
+    transform: translateY(-4px);
+    border-color: var(--line-strong);
+  }
+  .project :global(.project-cover) {
+    aspect-ratio: 16 / 10;
+    border-bottom: 1px solid var(--line);
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: clamp(22px, 2.6vw, 32px);
+    flex: 1;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .status {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--text-2);
+  }
+  .status.live::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse-dot 2s infinite;
+  }
+  h3 {
+    font-size: clamp(24px, 2.2vw, 30px);
+  }
+  .lg h3 {
+    font-size: clamp(28px, 3vw, 40px);
+  }
+  .tagline {
+    color: var(--text-2);
+  }
+  .live {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--accent);
+  }
+  .live li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .ld {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse-dot 2s infinite;
+  }
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding-block: 8px;
+    border-block: 1px solid var(--line);
+  }
+  .highlights li {
+    display: grid;
+    gap: 2px;
+    padding: 10px 0;
+  }
+  .highlights strong {
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+  }
+  .highlights span {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .cta :global(svg) {
+    transition: transform 0.4s var(--ease-out);
+  }
+  .project:hover .cta :global(svg) {
+    transform: translate(3px, -3px);
+    color: var(--accent);
+  }
+  @media (min-width: 960px) {
+    .lg {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+    }
+    .lg :global(.project-cover) {
+      aspect-ratio: auto;
+      height: 100%;
+      min-height: 420px;
+      border-bottom: 0;
+      border-right: 1px solid var(--line);
+    }
+  }
+  @media (max-width: 560px) {
+    .highlights {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

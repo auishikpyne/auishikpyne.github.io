@@ -1,0 +1,177 @@
+---
+/**
+ * Generative cover art for a project — deterministic per slug,
+ * so every project gets a unique but consistent visual identity.
+ */
+interface Props {
+  hue: number;
+  pattern: 'orbits' | 'grid' | 'waves' | 'nodes' | 'rings' | 'bars';
+  glyph: string;
+  seed: string;
+  class?: string;
+}
+const { hue, pattern, glyph, seed, class: cls } = Astro.props;
+
+let h = 2166136261;
+for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+const rand = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+
+const W = 800, H = 500;
+const c1 = `oklch(0.82 0.16 ${hue})`;
+const c2 = `oklch(0.6 0.18 ${(hue + 60) % 360})`;
+const id = `cv-${seed}`;
+
+const nodes = Array.from({ length: 18 }, () => ({ x: 60 + rand() * (W - 120), y: 50 + rand() * (H - 100), r: 2 + rand() * 4 }));
+const edges: [number, number][] = [];
+nodes.forEach((a, i) => {
+  nodes.forEach((b, j) => {
+    if (j > i && Math.hypot(a.x - b.x, a.y - b.y) < 190) edges.push([i, j]);
+  });
+});
+const bars = Array.from({ length: 40 }, (_, i) => ({ x: 40 + i * 18.5, h: 30 + Math.abs(Math.sin(i * 0.45 + rand() * 2)) * 260 }));
+const waves = Array.from({ length: 9 }, (_, k) => {
+  const amp = 28 + k * 6, f = 0.008 + rand() * 0.006, ph = rand() * 6;
+  let d = `M0 ${H / 2 + (k - 4) * 26}`;
+  for (let x = 0; x <= W; x += 20) d += ` L${x} ${(H / 2 + (k - 4) * 26 + Math.sin(x * f + ph) * amp).toFixed(1)}`;
+  return d;
+});
+---
+<div class:list={['cover', cls]} style={`--h:${hue}`}>
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id={`${id}-g1`} cx="78%" cy="18%" r="70%">
+        <stop offset="0" stop-color={c1} stop-opacity="0.55" />
+        <stop offset="1" stop-color={c1} stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id={`${id}-g2`} cx="12%" cy="95%" r="70%">
+        <stop offset="0" stop-color={c2} stop-opacity="0.45" />
+        <stop offset="1" stop-color={c2} stop-opacity="0" />
+      </radialGradient>
+      <pattern id={`${id}-dots`} width="22" height="22" patternUnits="userSpaceOnUse">
+        <circle cx="1" cy="1" r="1" fill="currentColor" opacity="0.18" />
+      </pattern>
+    </defs>
+    <rect width={W} height={H} fill="var(--cover-bg)" />
+    <rect width={W} height={H} fill={`url(#${id}-dots)`} />
+    <rect width={W} height={H} fill={`url(#${id}-g1)`} />
+    <rect width={W} height={H} fill={`url(#${id}-g2)`} />
+
+    <g class="art" stroke={c1} fill="none">
+      {pattern === 'orbits' && (
+        <g transform={`translate(${W * 0.62} ${H * 0.5})`}>
+          {[70, 120, 170, 220, 270].map((r, i) => (
+            <g class="spin" style={`--s:${40 + i * 14}s;--dir:${i % 2 ? -1 : 1}`}>
+              <ellipse rx={r * 1.25} ry={r * 0.62} opacity={0.5 - i * 0.07} transform={`rotate(${-18 + i * 9})`} />
+              <circle cx={r * 1.25} cy="0" r="5" fill={c1} stroke="none" transform={`rotate(${-18 + i * 9})`} />
+            </g>
+          ))}
+          <circle r="26" fill={c1} stroke="none" opacity="0.9" />
+        </g>
+      )}
+      {pattern === 'grid' && (
+        <g opacity="0.55" transform={`translate(${W * 0.25} 40) skewX(-20)`}>
+          {Array.from({ length: 11 }, (_, i) => <line x1={i * 52} y1="0" x2={i * 52} y2={H - 80} />)}
+          {Array.from({ length: 9 }, (_, i) => <line x1="0" y1={i * 52} x2={520} y2={i * 52} />)}
+          {Array.from({ length: 7 }, () => (
+            <rect class="blink" x={Math.floor(rand() * 10) * 52} y={Math.floor(rand() * 8) * 52} width="52" height="52" fill={c1} stroke="none" opacity="0.35" style={`--b:${(rand() * 4).toFixed(2)}s`} />
+          ))}
+        </g>
+      )}
+      {pattern === 'waves' && (
+        <g>
+          {waves.map((d, k) => (
+            <path d={d} opacity={0.15 + (k % 3) * 0.18} stroke-width={k === 4 ? 2.5 : 1.2} class="drift" style={`--w:${6 + k}s`} />
+          ))}
+        </g>
+      )}
+      {pattern === 'nodes' && (
+        <g>
+          {edges.map(([a, b]) => (
+            <line x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} opacity="0.3" />
+          ))}
+          {nodes.map((n, i) => (
+            <circle cx={n.x} cy={n.y} r={n.r} fill={c1} stroke="none" class="blink" style={`--b:${(i * 0.37) % 4}s`} />
+          ))}
+        </g>
+      )}
+      {pattern === 'rings' && (
+        <g transform={`translate(${W * 0.65} ${H * 0.5})`}>
+          {Array.from({ length: 9 }, (_, i) => (
+            <circle r={30 + i * 30} opacity={0.6 - i * 0.055} stroke-dasharray={i % 2 ? '4 10' : 'none'} class="spin" style={`--s:${30 + i * 10}s;--dir:${i % 2 ? -1 : 1}`} />
+          ))}
+        </g>
+      )}
+      {pattern === 'bars' && (
+        <g>
+          {bars.map((b, i) => (
+            <rect x={b.x} y={H - 40 - b.h} width="9" height={b.h} rx="4.5" fill={c1} stroke="none" opacity={0.15 + (i % 5) * 0.1} class="grow" style={`--g:${(i * 0.06).toFixed(2)}s`} />
+          ))}
+        </g>
+      )}
+    </g>
+  </svg>
+  <span class="glyph" aria-hidden="true">{glyph}</span>
+</div>
+
+<style>
+  .cover {
+    --cover-bg: #0c0d10;
+    position: relative;
+    overflow: hidden;
+    color: oklch(0.9 0.05 var(--h));
+    background: var(--cover-bg);
+  }
+  :global([data-theme='light']) .cover {
+    --cover-bg: #14161b;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    transition: transform 1.2s var(--ease-out);
+  }
+  .glyph {
+    position: absolute;
+    left: 6%;
+    bottom: -2%;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(96px, 16vw, 200px);
+    line-height: 1;
+    color: oklch(0.95 0.06 var(--h));
+    opacity: 0.92;
+    text-shadow: 0 10px 60px oklch(0.6 0.2 var(--h) / 0.5);
+    transition: transform 1.2s var(--ease-out);
+  }
+  :global(.project:hover) .cover svg {
+    transform: scale(1.06);
+  }
+  :global(.project:hover) .glyph {
+    transform: translateY(-6px);
+  }
+  .spin {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: spin var(--s) linear infinite;
+    animation-direction: normal;
+  }
+  .spin[style*='--dir:-1'] {
+    animation-direction: reverse;
+  }
+  .blink {
+    animation: blink 4s ease-in-out infinite;
+    animation-delay: var(--b);
+  }
+  .drift {
+    animation: drift var(--w) ease-in-out infinite alternate;
+  }
+  .grow {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: grow 3.2s ease-in-out infinite alternate;
+    animation-delay: var(--g);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes blink { 50% { opacity: 0.1; } }
+  @keyframes drift { to { transform: translateX(-40px); } }
+  @keyframes grow { to { transform: scaleY(0.55); } }
+</style>
