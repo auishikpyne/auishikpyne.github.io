@@ -40,11 +40,13 @@ That work ships in two live public products:
 
 - **Text-to-speech.** Trained multiple voice models on the team's collected Bengali voice data. A custom-trained VITS model optimized for ONNX, which doubled inference speed for cross-platform deployment. A FastSpeech 2 pipeline on TorchServe, WebSocket and Redis, 3× faster through batching. A YourTTS-based multi-speaker model that produces diverse voices from a single model.
 - **Speech-to-text (ASR).** Prepared training audio with digital signal processing, cleaning, manipulation and augmentation. Also trained NVIDIA NeMo QuartzNet on Bengali datasets with beam-search decoding.
+- **Speech data analysis and visualization.** Checked every collected recording for volume, duration, pitch and other audio features, and visualized the results to find and remove bad samples.
+- **Speech data cleaning and preparation pipeline.** A multi-step pipeline that cleans each file, runs voice activity detection and a denoiser, and calculates the signal-to-noise ratio (SNR). It produced clean, ready-to-train audio datasets for the TTS models, with augmentation added to widen speaker and sound variety.
 - **Speaker diarization.** Built on TitaNet-L embeddings; identifies speakers in multi-party conversations with 80%+ accuracy.
-- **VAD.** Doubled accuracy, and Python multiprocessing made audio processing 5× faster.
-- **Gender and age prediction.** Deployed at 93% and 74% accuracy, with data-drift monitoring.
+- **VAD and speech denoising.** VAD doubled accuracy, and Python multiprocessing made audio processing 5× faster. A denoiser cleaned the noisy audio before training.
+- **Speaker profile prediction.** Gender and age estimation from speech, deployed at 93% and 74% accuracy, with data-drift monitoring.
 - **Biometric authentication.** Tri-layer verification (speaker, face, fingerprint) tuned with ROC/AUC analysis.
 
 ## What I learned
 
-Data beat architecture. Deliberately curating speaker diversity and augmentation improved accuracy by 30%+, more than any model change. Measuring CER/WER and A/B testing every release kept us honest.
+Data beat architecture. Analyzing the audio, cleaning it, filtering with VAD and a denoiser, checking SNR, and deliberately curating speaker diversity and augmentation improved accuracy by 30%+, more than any model change. Measuring CER/WER and A/B testing every release kept us honest.
