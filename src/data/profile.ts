@@ -50,7 +50,7 @@ export const now = [
   {
     label: 'Building',
     title: 'Verdikt',
-    text: 'An agentic AI copilot for immigration law firms: intake, OCR with attorney verification, and statute-grounded RAG that fills official USCIS forms.',
+    text: 'An AI case platform for immigration law firms: AI prepares the case, code makes the exact decisions, and the lawyer approves every step. Watch the 4-minute demo.',
     href: '/projects/verdikt',
   },
   {
