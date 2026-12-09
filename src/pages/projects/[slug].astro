@@ -94,7 +94,7 @@ const actorClass = (a?: string) => (a ? `actor-${a.toLowerCase()}` : '');
           {isEmbed ? (
             <iframe src={p.video} title={`${p.title} demo`} loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
           ) : (
-            <video src={p.video} controls playsinline preload="metadata"></video>
+            <video src={p.video} poster={p.videoPoster} controls playsinline preload="metadata"></video>
           )}
         </div>
       </section>

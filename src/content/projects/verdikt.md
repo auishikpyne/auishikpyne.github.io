@@ -1,47 +1,57 @@
 ---
 title: Verdikt
-tagline: An AI copilot for immigration law firms that may only cite the law it actually retrieved.
-summary: End-to-end platform that automates USCIS petition paperwork — guided client intake, OCR extraction with human-in-the-loop verification, statute-grounded RAG, and direct injection into official government PDF forms.
+tagline: AI prepares the case. Code makes the exact decisions. The lawyer approves every step.
+summary: A case platform for small immigration law firms, starting with family-based petitions. AI runs the client interview and checks documents; eligibility, cross-checks and form filling are done in code; every fact keeps its source and every legal quote is verified against the official text.
 year: '2026'
 status: In progress
 category: Agents
-stack: [Next.js 16, React 19, TypeScript, Supabase, Vercel AI SDK, FastAPI, LangGraph, ChromaDB, sentence-transformers, Tesseract OCR, PyMuPDF]
+stack: [Next.js 16, React 19, TypeScript, FastAPI, Python, Supabase Postgres, pgvector, sentence-transformers, PyMuPDF, Tesseract OCR]
 highlights:
-  - { value: '3', label: 'USCIS forms automated (I-130, I-485, I-864)' }
-  - { value: '[REF-n]', label: 'every legal claim maps to a retrieved citation' }
-  - { value: 'HITL', label: 'attorney verifies every extracted field' }
+  - { value: 'I-130 + I-130A', label: 'USCIS forms filled from checked facts, each answer showing its source' }
+  - { value: 'Rules in code', label: 'eligibility and cross-checks give the same answer for the same facts' }
+  - { value: 'Lawyer-approved', label: 'facts, strategy, documents, every form answer and the final package' }
 cover: { hue: 220, pattern: grid, glyph: 'V' }
 featured: true
 order: 1
-# TODO(Auishik): add heroImage, video and gallery once previews are ready
+video: /videos/verdikt.mp4
+videoPoster: /videos/verdikt-poster.jpg
 workflow:
-  - { actor: Client, title: 'AI intake interview', text: 'A guided portal gathers biometrics, entry history and family details.' }
-  - { actor: AI, title: 'Document scrutiny & OCR', text: 'Passports, I-94s and certificates are parsed; key fields extracted and validity-checked.' }
-  - { actor: Human, title: 'Split-pane verification', text: 'The attorney compares each AI-extracted field against the raw scan and approves or edits it.' }
-  - { actor: AI, title: 'Statutory RAG analysis', text: 'ChromaDB retrieves INA and 8 CFR provisions; every claim must cite a retrieved authority.' }
-  - { actor: Human, title: 'Attorney strategy review', text: 'Risks and recommended strategy are reviewed and signed off by the attorney.' }
-  - { actor: System, title: 'AcroForm generation', text: 'Validated facts are injected into official USCIS PDF form fields (I-130, I-485, I-864).' }
+  - { actor: Client, title: 'AI interview', text: 'The client answers plain-language questions. Each answer becomes a structured fact that keeps its source.' }
+  - { actor: Human, title: 'Lawyer checks the facts', text: 'Nothing the AI produces is trusted until the lawyer marks it correct or wrong.' }
+  - { actor: System, title: 'Strategy from rules in code', text: 'Eligibility rules run in code and quote the exact law, copied from official publishers and fingerprinted.' }
+  - { actor: AI, title: 'Documents checked on upload', text: 'Each file is checked within seconds, so a cut-off or wrong document is replaced right away.' }
+  - { actor: System, title: 'Cross-match and forms', text: 'Code compares the same detail across every document, then fills the I-130 and I-130A from checked facts.' }
+  - { actor: Human, title: 'Final review and approval', text: 'A checklist in code, then the lawyer approves the exact package. Any later change cancels the approval.' }
 ---
 
 ## The problem
 
-Family-based immigration petitions (I-130 spousal petitions, I-485 adjustment of status, I-864 affidavits of support) take hours of paralegal data entry from passports, I-94s and marriage certificates. Errors cause delays or denials. Generic LLMs make it worse: they confidently cite statutes that don't exist.
+Family-based immigration cases cost small law firms hours of retyping: client answers copied into government forms, documents chased by email, and mistakes found late, when they cause delays. General-purpose AI makes the risk worse, because it can state facts or quote law that isn't there.
 
 ## The approach
 
-Verdikt is built around **strict attorney oversight**, with AI doing the tedious work in between:
+Verdikt splits the work by what each part is good at:
 
-1. **AI intake interview.** A guided client portal gathers biometrics, entry history and family details.
-2. **Document scrutiny and OCR.** Uploaded documents are parsed and key fields extracted, with validity checks.
-3. **Split-pane verification console.** The attorney sees the raw scanned document on the left and the AI-extracted fields on the right, and approves or edits each one.
-4. **Statutory RAG engine.** ChromaDB retrieves matching provisions of the Immigration and Nationality Act and 8 CFR (e.g. INA §§ 245, 204, 212, 213A). The model may only cite retrieved authorities: every assertion maps to a numbered anchor, and anything outside the corpus is flagged explicitly.
-5. **AcroForm generation.** Validated case facts are injected straight into the official government PDF form fields with PyMuPDF.
+1. **AI does the preparation.** A plain-language interview turns client answers into structured facts, and uploaded documents are checked within seconds.
+2. **Code makes every decision that must be exact.** Eligibility, the document list, cross-checks between documents and form filling are rules in code: the same facts always give the same answer.
+3. **The lawyer approves each step.** Facts, strategy, documents, every form answer and the final package. Verdikt never files anything itself.
 
-> **Work in progress.** Verdikt is under active development — a full workflow walkthrough and product previews are coming soon.
+## What makes it different
+
+- **Every fact has a source:** the interview, a document or the client's form, with who checked it and when.
+- **Every legal quote is verified.** Law is copied from official publishers and fingerprinted. A quote that doesn't match is not shown, and a question with no source gets "no source found" rather than a guess.
+- **Measured, not assumed.** Each AI agent has its own evaluation set, run before every change.
 
 ## Architecture
 
-- **Frontend:** Next.js 16 + React 19 (TypeScript), Supabase for data and auth. Client intake portal, attorney command center, verification console.
-- **Agents and backend:** LangGraph agent workflows on async FastAPI (Python 3.12). Tesseract OCR and parsing, and the PyMuPDF form-injection engine. Every agent action is audit-logged.
-- **Legal brain:** ChromaDB over the INA and CFR corpus with MiniLM-L6 embeddings; retrieval is kept strictly separate from generation.
-- **Infra:** Oracle Cloud ARM instance (Ubuntu 24.04), systemd-managed services, Nginx reverse proxy, Cloudflare Zero-Trust tunnel for HTTPS.
+- **Web app:** Next.js 16 and React 19 (TypeScript): a firm console for lawyers and a simple portal for clients.
+- **Backend:** FastAPI (Python) with one agent per job (interview, document check, research) and a workflow controller that works out each case's step from its state.
+- **Data:** Supabase Postgres with row-level security per firm, file storage and an audit trail of who did what.
+- **Legal library:** U.S. Code Title 8 and 8 CFR, searched by citation, by words and by meaning (pgvector with local MiniLM embeddings).
+- **Forms:** official USCIS PDFs filled with PyMuPDF.
+
+> **Early preview.** The demo runs on sample data, and Verdikt is not legal advice. It currently covers spouses of green card holders processing abroad (F2A).
+
+## What's next
+
+More family case types, the USCIS Policy Manual and the State Department's manual in the research library, test sets reviewed by practising attorneys, a feedback loop that learns from lawyer corrections, and pilots with real firms.
