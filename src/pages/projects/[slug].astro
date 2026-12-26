@@ -98,6 +98,12 @@ const actorClass = (a?: string) => (a ? `actor-${a.toLowerCase()}` : '');
           )}
         </div>
         {p.videoNote && <p class="video-note">{p.videoNote}</p>}
+        {p.transcript && (
+          <details class="transcript">
+            <summary>Read the transcript</summary>
+            {p.transcript.map((line) => <p>{line}</p>)}
+          </details>
+        )}
       </section>
     )}
 
@@ -317,6 +323,21 @@ const actorClass = (a?: string) => (a ? `actor-${a.toLowerCase()}` : '');
     border: 1px solid var(--line);
     background: #000;
   }
+  .transcript {
+    margin-top: 0.9rem;
+    font-size: 0.95rem;
+  }
+
+  .transcript summary {
+    cursor: pointer;
+    width: fit-content;
+  }
+
+  .transcript p {
+    max-width: 68ch;
+    margin: 0.75rem 0 0;
+  }
+
   .video-note {
     margin-top: 14px;
     font-size: 0.9rem;

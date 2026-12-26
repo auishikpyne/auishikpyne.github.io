@@ -30,12 +30,14 @@ const projects = defineCollection({
     /** Optional hero visual for the case study (screenshot, diagram). Put files in src/assets/projects/ */
     heroImage: image().optional(),
     heroAlt: z.string().optional(),
-    /** Optional demo video: a YouTube/Vimeo/Loom embed URL or a file in public/ (e.g. /videos/verdikt.mp4) */
+    /** Optional demo video: a YouTube/Vimeo/Loom embed URL or a file in public/ (e.g. /videos/tidy-matter.mp4) */
     video: z.string().optional(),
     /** Optional still shown before the video plays (a file in public/) */
     videoPoster: z.string().optional(),
     /** Optional short note under the video */
     videoNote: z.string().optional(),
+    /** Optional words spoken in the video, one paragraph per item */
+    transcript: z.array(z.string()).optional(),
     /** Optional step-by-step workflow, rendered as an animated pipeline */
     workflow: z
       .array(z.object({ title: z.string(), text: z.string(), actor: z.enum(['Client', 'AI', 'Human', 'System']).optional() }))

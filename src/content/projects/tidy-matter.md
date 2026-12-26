@@ -14,9 +14,24 @@ cover: { hue: 220, pattern: grid, glyph: 'T' }
 links: { repo: 'https://github.com/auishikpyne/tidy_matter' }
 featured: true
 order: 1
-video: /videos/verdikt.mp4
-videoPoster: /videos/verdikt-poster.jpg
-videoNote: Recorded in early December 2026, when Tidy Matter was still called Verdikt.
+video: /videos/tidy-matter.mp4
+videoPoster: /videos/tidy-matter-poster.jpg
+transcript:
+  - "Immigration law firms lose hours on every family case: retyping client answers into government forms, chasing documents, and finding mistakes when it's already late. I'm building Tidy Matter to fix that."
+  - "Most AI legal tools try to do the lawyer's job. Tidy Matter takes a different path. AI prepares the case, plain code makes every decision that must be exact, and the lawyer approves each step. Here's one case, start to finish."
+  - "The lawyer opens a case for a green card holder and his wife abroad, and invites them both. They just get a sign-in link by email."
+  - "The client answers a short interview in plain words, the way they'd talk to a paralegal. The AI turns each answer into a structured fact and records where it came from. If an answer is unclear, it asks again."
+  - "Nothing the AI produces is trusted until the lawyer checks it. Each fact is marked correct or wrong."
+  - "Eligibility is decided by rules written in code, not by the AI, so the same facts always give the same answer. Every reason quotes the exact law, copied from the official source and fingerprinted, so a changed quote can never be shown. The lawyer reviews it and accepts."
+  - "The strategy decides which documents are needed, and each request carries the law that asks for it."
+  - "When the client uploads, every file is checked within seconds. This birth certificate is cut off at the bottom, so the client knows now and replaces it, instead of hearing about it weeks later."
+  - "The lawyer reviews each document. Then code compares the same detail everywhere it appears: names, dates of birth, the passport number, the marriage date. Any difference has to be looked at before filing."
+  - "Addresses, work history and parents come from a short guided form that's written for clients, not for lawyers."
+  - "Tidy Matter fills the I-130 and I-130A from checked facts only. Every answer shows where it came from: the interview, a document or the client's form. The lawyer confirms them, part by part."
+  - "A final checklist, in code. Approval is tied to the exact package, so any later change cancels it. Tidy Matter never files anything; the lawyer downloads the forms and files them."
+  - "Lawyers can also search the law directly: the exact text, the exact citation and the official link. If no source answers the question, Tidy Matter says so instead of guessing."
+  - "So what's different? It's built for accuracy, not just speed. Every fact has a source, every quote is verified, every decision that matters is made in code or by the lawyer, and each AI agent is measured against a test set."
+  - "Next, I'm adding more family case types, the USCIS Policy Manual to the research library, lawyer-reviewed test sets, and a feedback loop that learns from every correction a lawyer makes. Then pilots with real firms. I'm Auishik, and this is Tidy Matter."
 workflow:
   - { actor: Client, title: 'AI interview', text: 'The client answers plain-language questions. Each answer becomes a structured fact that keeps its source.' }
   - { actor: Human, title: 'Lawyer checks the facts', text: 'Nothing the AI produces is trusted until the lawyer marks it correct or wrong.' }
