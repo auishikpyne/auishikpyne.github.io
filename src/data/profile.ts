@@ -49,9 +49,9 @@ export const about = {
 export const now = [
   {
     label: 'Building',
-    title: 'Verdikt',
+    title: 'Tidy Matter',
     text: 'An AI case platform for immigration law firms: AI prepares the case, code makes the exact decisions, and the lawyer approves every step. Watch the 4-minute demo.',
-    href: '/projects/verdikt',
+    href: '/projects/tidy-matter',
   },
   {
     label: 'Looking for',

@@ -97,6 +97,7 @@ const actorClass = (a?: string) => (a ? `actor-${a.toLowerCase()}` : '');
             <video src={p.video} poster={p.videoPoster} controls playsinline preload="metadata"></video>
           )}
         </div>
+        {p.videoNote && <p class="video-note">{p.videoNote}</p>}
       </section>
     )}
 
@@ -315,6 +316,11 @@ const actorClass = (a?: string) => (a ? `actor-${a.toLowerCase()}` : '');
     overflow: hidden;
     border: 1px solid var(--line);
     background: #000;
+  }
+  .video-note {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    opacity: 0.7;
   }
   .video iframe,
   .video video {

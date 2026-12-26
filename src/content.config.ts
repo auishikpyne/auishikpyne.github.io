@@ -34,6 +34,8 @@ const projects = defineCollection({
     video: z.string().optional(),
     /** Optional still shown before the video plays (a file in public/) */
     videoPoster: z.string().optional(),
+    /** Optional short note under the video */
+    videoNote: z.string().optional(),
     /** Optional step-by-step workflow, rendered as an animated pipeline */
     workflow: z
       .array(z.object({ title: z.string(), text: z.string(), actor: z.enum(['Client', 'AI', 'Human', 'System']).optional() }))
