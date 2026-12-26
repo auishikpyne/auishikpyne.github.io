@@ -11,6 +11,7 @@ highlights:
   - { value: 'Rules in code', label: 'eligibility and cross-checks give the same answer for the same facts' }
   - { value: 'Lawyer-approved', label: 'facts, strategy, documents, every form answer and the final package' }
 cover: { hue: 220, pattern: grid, glyph: 'T' }
+links: { repo: 'https://github.com/auishikpyne/tidy_matter' }
 featured: true
 order: 1
 video: /videos/verdikt.mp4
