@@ -33,12 +33,12 @@ Bengali is spoken by more than 250 million people but has far fewer speech datas
 
 That work ships in two live public products:
 
-- **[Bangla Text-to-Speech (লেখা থেকে কথা)](https://read.bangla.gov.bd/).** My main focus. I trained the TTS models on the collected voice recordings for multiple voices, then optimized them for fast, cross-platform inference.
+- **[Bangla Text-to-Speech (লেখা থেকে কথা)](https://read.bangla.gov.bd/).** My main focus. I wrote the training scripts, trained the models on the collected voice recordings for multiple voices, and built the inference that serves them.
 - **[Bangla Speech-to-Text (কথা থেকে লেখা)](https://voice.bangla.gov.bd/).** I contributed audio and data work: digital signal processing, data cleaning and manipulation, and augmentation of the training audio.
 
 ## What I built
 
-- **Text-to-speech.** Trained multiple voice models on the team's collected Bengali voice data. A custom-trained VITS model optimized for ONNX, which doubled inference speed for cross-platform deployment. A FastSpeech 2 pipeline on TorchServe, WebSocket and Redis, 3× faster through batching. A YourTTS-based multi-speaker model that produces diverse voices from a single model.
+- **Text-to-speech.** Wrote the training scripts, trained multiple voice models on the team's collected Bengali voice data and built the path from raw text to audio, including text normalization. A custom-trained VITS model optimized for ONNX, which doubled inference speed for cross-platform deployment. A FastSpeech 2 pipeline on TorchServe, WebSocket and Redis, 3× faster through batching. A YourTTS-based multi-speaker model that produces diverse voices from a single model.
 - **Speech-to-text (ASR).** Prepared training audio with digital signal processing, cleaning, manipulation and augmentation. Also trained NVIDIA NeMo QuartzNet on Bengali datasets with beam-search decoding.
 - **Speech data analysis and visualization.** Checked every collected recording for volume, duration, pitch and other audio features, and visualized the results to find and remove bad samples.
 - **Speech data cleaning and preparation pipeline.** A multi-step pipeline that cleans each file, runs voice activity detection and a denoiser, and calculates the signal-to-noise ratio (SNR). It produced clean, ready-to-train audio datasets for the TTS models, with augmentation added to widen speaker and sound variety.
@@ -46,6 +46,11 @@ That work ships in two live public products:
 - **VAD and speech denoising.** VAD doubled accuracy, and Python multiprocessing made audio processing 5× faster. A denoiser cleaned the noisy audio before training.
 - **Speaker profile prediction.** Gender and age estimation from speech, deployed at 93% and 74% accuracy, with data-drift monitoring.
 - **Biometric authentication.** Tri-layer verification (speaker, face, fingerprint) tuned with ROC/AUC analysis.
+
+## On GitHub
+
+- **[Bengali TTS showcase](https://github.com/auishikpyne/bangla-tts-showcase).** A short write-up of the pipeline, the models and my part in them.
+- **[Bangla TTS Corpus Analyzer](https://github.com/auishikpyne/REVE_tts).** Code that checks whether a recording script covers Bengali sounds well.
 
 ## What I learned
 

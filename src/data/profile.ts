@@ -108,7 +108,7 @@ export const experience: Job[] = [
       { label: 'Speech-to-Text · voice.bangla.gov.bd', href: 'https://voice.bangla.gov.bd/' },
     ],
     points: [
-      'Trained the Bengali TTS models behind read.bangla.gov.bd on collected voice data for multiple voices.',
+      'Wrote the training scripts, trained the Bengali TTS models behind read.bangla.gov.bd for multiple voices and built their inference.',
       'Supported the speech-to-text product (voice.bangla.gov.bd) with audio DSP, data cleaning, manipulation and augmentation of training data.',
       'Built a multi-speaker TTS engine (FastSpeech 2 / VITS → ONNX) shipped as a Flask + Docker service to web and Android, with a 3× inference speedup from async batching and caching.',
       'Trained and deployed speech-based gender and age prediction (93% / 74% accuracy), including data-drift monitoring and full ML lifecycle management.',
