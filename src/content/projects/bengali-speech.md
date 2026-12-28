@@ -50,7 +50,7 @@ That work ships in two live public products:
 ## On GitHub
 
 - **[Bengali TTS showcase](https://github.com/auishikpyne/bangla-tts-showcase).** A short write-up of the pipeline, the models and my part in them.
-- **[Bangla TTS Corpus Analyzer](https://github.com/auishikpyne/REVE_tts).** Code that checks whether a recording script covers Bengali sounds well.
+- **[Bangla TTS Corpus Analyzer](https://github.com/auishikpyne/tts-analyzer).** Code that checks whether a recording script covers Bengali sounds well.
 
 ## What I learned
 
